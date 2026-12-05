@@ -1,4 +1,6 @@
 """CameraSource: one way to get frames from any camera source."""
+from pathlib import Path
+
 import cv2
 
 from camera_utils import open_camera
@@ -27,6 +29,11 @@ class CameraSource:
         """Connect to the source. Returns True on success, False on failure."""
         if self.kind == "webcam":
             self.cap = open_camera(self.source, self.width, self.height, self.fps)
+        elif self.kind == "file":
+            if not Path(self.source).exists():
+                print(f"Video file not found: {self.source}")
+                return False
+            self.cap = cv2.VideoCapture(str(self.source))
         else:
             print(f"Source type '{self.kind}' is not supported yet.")
             return False
@@ -35,6 +42,10 @@ class CameraSource:
             print(f"Could not open {self.kind}: {self.source}")
             self.cap = None
             return False
+
+        if self.kind == "file":
+            # Use the video's own speed (fall back to the default if it reports 0)
+            self.fps = self.cap.get(cv2.CAP_PROP_FPS) or self.fps
 
         print(f"Opened {self.kind} {self.source} at {self.actual_size()}")
         return True
@@ -48,13 +59,19 @@ class CameraSource:
         if not self.is_open():
             return None
         ok, frame = self.cap.read()
+
+        # End of a video file: rewind and continue if looping is on
+        if not ok and self.kind == "file" and self.loop:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+            ok, frame = self.cap.read()
+
         if not ok:
             return None
         self.frame_count += 1
         return frame
 
     def actual_size(self):
-        """The resolution the camera is really using, e.g. '1280x720'."""
+        """The resolution the source is really using, e.g. '1280x720'."""
         if not self.is_open():
             return None
         w = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
