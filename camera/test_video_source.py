@@ -11,7 +11,7 @@ videos = sorted(glob.glob("data/captures/*.mp4"))
 if not videos:
     print("No videos found in data/captures. Record one with capture.py first.")
     raise SystemExit
-path = "data/captures/video_20261205_122401_808.mp4"
+path = videos[-1]
 
 cam = CameraSource(path, loop=LOOP)
 print("Kind:", cam.kind)

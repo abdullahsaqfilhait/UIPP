@@ -1,9 +1,12 @@
 """CameraSource: one way to get frames from any camera source."""
+import time
 from pathlib import Path
 
 import cv2
 
 from camera_utils import open_camera
+
+RTSP_TIMEOUT_MS = 5000      # give up connecting / reading after 5 seconds
 
 
 class CameraSource:
@@ -25,6 +28,15 @@ class CameraSource:
             return "rtsp"
         return "file"
 
+    def _open_rtsp(self):
+        """Open a network stream with FFmpeg and time limits."""
+        return cv2.VideoCapture(
+            self.source,
+            cv2.CAP_FFMPEG,
+            [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, RTSP_TIMEOUT_MS,
+             cv2.CAP_PROP_READ_TIMEOUT_MSEC, RTSP_TIMEOUT_MS],
+        )
+
     def open(self):
         """Connect to the source. Returns True on success, False on failure."""
         if self.kind == "webcam":
@@ -34,9 +46,8 @@ class CameraSource:
                 print(f"Video file not found: {self.source}")
                 return False
             self.cap = cv2.VideoCapture(str(self.source))
-        else:
-            print(f"Source type '{self.kind}' is not supported yet.")
-            return False
+        elif self.kind == "rtsp":
+            self.cap = self._open_rtsp()
 
         if not self.cap.isOpened():
             print(f"Could not open {self.kind}: {self.source}")
@@ -54,6 +65,20 @@ class CameraSource:
         """True if a camera object exists AND it is connected."""
         return self.cap is not None and self.cap.isOpened()
 
+    def _reconnect(self, attempts=5, wait_seconds=2):
+        """Try to reconnect a dropped network stream. Returns True on success."""
+        for attempt in range(1, attempts + 1):
+            print(f"Connection lost. Reconnecting ({attempt}/{attempts})...")
+            self.close()
+            time.sleep(wait_seconds)
+            self.cap = self._open_rtsp()
+            if self.cap.isOpened():
+                print("Reconnected.")
+                return True
+        print("Could not reconnect. Giving up.")
+        self.close()
+        return False
+
     def read(self):
         """Return the next frame, or None if there is none."""
         if not self.is_open():
@@ -64,6 +89,11 @@ class CameraSource:
         if not ok and self.kind == "file" and self.loop:
             self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
             ok, frame = self.cap.read()
+
+        # Network stream dropped: try to reconnect
+        if not ok and self.kind == "rtsp":
+            if self._reconnect():
+                ok, frame = self.cap.read()
 
         if not ok:
             return None
