@@ -1,6 +1,6 @@
 import cv2
 
-cap = cv2.VideoCapture(1)  # 0 = first camera on the laptop
+cap = cv2.VideoCapture(0)  # 0 = first camera on the laptop
 
 if not cap.isOpened():
     print("Could not open the camera. Try changing 0 to 1.")

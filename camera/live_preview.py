@@ -1,15 +1,10 @@
 import time
 import cv2
-
-CAMERA_INDEX = 1          # 1 = USB webcam
+from camera_utils import open_camera
+CAMERA_INDEX = 0          # 1 = USB webcam
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 
-cap = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_MSMF)   # Media Foundation backend
-cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-cap.set(cv2.CAP_PROP_FRAME_WIDTH, WIDTH)
-cap.set(cv2.CAP_PROP_FRAME_HEIGHT, HEIGHT)
-cap.set(cv2.CAP_PROP_FPS, FPS)
-
+cap = open_camera(CAMERA_INDEX, WIDTH, HEIGHT, FPS)
 if not cap.isOpened():
     print(f"Could not open camera {CAMERA_INDEX}.")
     raise SystemExit
