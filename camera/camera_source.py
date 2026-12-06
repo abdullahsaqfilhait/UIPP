@@ -54,8 +54,8 @@ class CameraSource:
             self.cap = None
             return False
 
-        if self.kind == "file":
-            # Use the video's own speed (fall back to the default if it reports 0)
+        if self.kind in ("file", "rtsp"):
+            # Use the source's own speed (fall back to the default if it reports 0)
             self.fps = self.cap.get(cv2.CAP_PROP_FPS) or self.fps
 
         print(f"Opened {self.kind} {self.source} at {self.actual_size()}")

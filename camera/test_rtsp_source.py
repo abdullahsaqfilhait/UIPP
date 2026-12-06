@@ -4,7 +4,7 @@ import cv2
 
 from camera_source import CameraSource
 
-RTSP_URL = "rtsp://172.18.1.116:554/stream"   # the address shown in the phone app
+RTSP_URL = "rtsp://172.16.21.5:554/stream"   # the address shown in the phone app
 
 cam = CameraSource(RTSP_URL)
 print("Kind:", cam.kind)
