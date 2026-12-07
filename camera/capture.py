@@ -5,14 +5,10 @@ from pathlib import Path
 
 import cv2
 
-from camera_source import CameraSource
+from camera_config import camera_from_config
 
-# --- Choose the source: change only this line ---
-SOURCE = 0                                    # webcam number (Mac: 0 | TR-06: 1)
-# SOURCE = "data/captures/video_XXXX.mp4"     # a video file
-# SOURCE = "rtsp://172.18.1.116:554/stream"   # an IP camera / phone app
-
-WIDTH, HEIGHT, FPS = 1920, 1080, 30           # requested (used by webcams only)
+# The source and settings come from config/camera.yaml (one file per computer)
+#quested (used by webcams only)
 SAVE_DIR = Path("data/captures")
 SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -22,7 +18,7 @@ def timestamp():
     return datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
 
 
-cam = CameraSource(SOURCE, WIDTH, HEIGHT, FPS, loop=True)
+cam = camera_from_config()
 if not cam.open():
     raise SystemExit
 
