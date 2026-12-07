@@ -1,0 +1,9 @@
+name: Conveyor camera 
+source: 1 
+width: 1920
+height: 1000
+loop: True 
+tags: 
+      - apples
+      - test
+
