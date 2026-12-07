@@ -1,0 +1,16 @@
+# Camera configuration TEMPLATE.
+# Copy this file to config/camera.yaml and edit the copy for this computer.
+# config/camera.yaml is NOT uploaded to GitHub, so each computer keeps its own.
+
+active: webcam        # which source below to use: webcam, video or phone
+
+sources:
+  webcam: 0                                                 # webcam number - NO quotes
+  video: "data/captures/video_20261205_124552_748.mp4"      # a recorded video file
+  phone: "rtsp://172.16.21.2:554/stream"                    # an IP camera / phone app
+
+settings:
+  width: 1920
+  height: 1080
+  fps: 30
+  loop: true          # video files only: restart at the end

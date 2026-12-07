@@ -228,3 +228,4 @@ data/*
 *.onnx
 *.mp4
 .DS_Store
+config/camera.yaml
